@@ -1,4 +1,4 @@
-package com.dragon.charity;
+package com.dragon.lastlife;
 
 import io.papermc.paper.plugin.loader.PluginClasspathBuilder;
 import io.papermc.paper.plugin.loader.PluginLoader;
@@ -40,10 +40,10 @@ public class Loader implements PluginLoader {
         qsmc.addRepository(new RemoteRepository.Builder("central", "default", MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR).build());
         qsmc.addRepository(new RemoteRepository.Builder("qsmc", "default", "https://repo.qsmc.live/repository/quipt").build());
         qsmc.addRepository(new RemoteRepository.Builder("minecraft", "default", "https://libraries.minecraft.net/").build());
-        qsmc.addDependency(new Dependency(new DefaultArtifact("live.qsmc.quipt:core:" + properties.getProperty("quipt_version")), null));
+//        qsmc.addDependency(new Dependency(new DefaultArtifact("live.qsmc.quipt:core:" + properties.getProperty("quipt_version")), null));
         qsmc.addDependency(new Dependency(new DefaultArtifact("live.qsmc.quipt:bot:" + properties.getProperty("quipt_version")), null));
-        qsmc.addDependency(new Dependency(new DefaultArtifact("live.qsmc.quipt:common:" + properties.getProperty("quipt_version") + "-MC" + properties.getProperty("minecraft_version")), null));
-        qsmc.addDependency(new Dependency(new DefaultArtifact("live.qsmc.quipt:paper:" + properties.getProperty("quipt_version") + "-MC" + properties.getProperty("minecraft_version")), null));
+//        qsmc.addDependency(new Dependency(new DefaultArtifact("live.qsmc.quipt:common:" + properties.getProperty("quipt_version") + "-MC" + properties.getProperty("minecraft_version")), null));
+//        qsmc.addDependency(new Dependency(new DefaultArtifact("live.qsmc.quipt:paper:" + properties.getProperty("quipt_version") + "-MC" + properties.getProperty("minecraft_version")), null));
         classpathBuilder.addLibrary(qsmc);
     }
 }

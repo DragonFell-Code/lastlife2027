@@ -2,15 +2,15 @@ name: lastlife2027
 prefix: LL
 version: '${version}'
 
-main: com.dragon.charity.LastLife
+main: com.dragon.lastlife.LastLife
 api-version: '26.1.2'
 
 authors: [ QuickScythe ]
 
-loader: com.dragon.charity.Loader
-#
-#dependencies:
-#  server:
-#    quipt-paper:
-#      load: BEFORE
-#      required: true
+#loader: com.dragon.charity.Loader
+
+dependencies:
+  server:
+    quipt-paper:
+      load: BEFORE
+      required: true

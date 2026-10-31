@@ -1,13 +1,16 @@
-package com.dragon.charity.bot;
+package com.dragon.lastlife.bot;
 
 
 import live.qsmc.quipt.discord.BotModule;
-import live.qsmc.quipt.discord.api.guild.QuiptGuild;
 import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
+import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.concrete.Category;
 import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
 
+import java.awt.*;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,11 +23,26 @@ public class LastLifeBot extends BotModule {
     public void enable() {
         super.enable();
         for(Guild guild : jda().getGuilds()){
+            List<Role> roles = guild.getRolesByName("Event Staff", true);
+
             List<Category> categories = guild.getCategoriesByName("Feeds", true);
             if(!categories.isEmpty()) {
                 feedCategoryMap.put(guild, new FeedManager(categories.getFirst()));
             } else {
-                feedCategoryMap.put(guild, new FeedManager(guild.createCategory("Feeds").complete()));
+                Role role;
+                if(roles.isEmpty()){
+                    role = guild.createRole()
+                            .setName("Event Staff")
+                            .setColor(new Color(0x7AD9EA))
+                            .complete();
+                } else {
+                    role = roles.getFirst();
+                }
+                Category category = guild.createCategory("Feeds")
+                        .addPermissionOverride(guild.getPublicRole(), null, EnumSet.of(Permission.VIEW_CHANNEL))
+                        .addPermissionOverride(role, EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND), null)
+                        .complete();
+                feedCategoryMap.put(guild, new FeedManager(category));
             }
         }
     }
@@ -73,7 +91,7 @@ public class LastLifeBot extends BotModule {
         }
     }
 
-    public class FeedManager {
+    public static class FeedManager {
 
         private TextChannel deathFeed;
         private TextChannel donationFeed;
