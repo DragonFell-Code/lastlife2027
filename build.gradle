@@ -18,17 +18,18 @@ repositories {
 
 dependencies {
     compileOnly "io.papermc.paper:paper-api:${minecraft_version}.build.+"
-    implementation "live.qsmc.quipt:core:${quipt_version}"
-    implementation "live.qsmc.quipt:bot:${quipt_version}"
-    implementation "live.qsmc.quipt:common:${quipt_version}-MC${minecraft_version}"
-    implementation "live.qsmc.quipt:paper:${quipt_version}-MC${minecraft_version}"
-    implementation "org.json:json:$json_version"
-    implementation "net.dv8tion:JDA:$jda_version"
-    shadow "live.qsmc.quipt:core:${quipt_version}"
-    shadow "live.qsmc.quipt:common:${quipt_version}-MC${minecraft_version}"
-    shadow "live.qsmc.quipt:paper:${quipt_version}-MC${minecraft_version}"
-    shadow "org.json:json:$json_version"
-    shadow "net.dv8tion:JDA:$jda_version"
+    testImplementation "io.papermc.paper:paper-api:${minecraft_version}.build.+"
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+    compileOnly "live.qsmc.quipt:core:${quipt_version}"
+//    compileOnly "live.qsmc.quipt:bot:${quipt_version}"
+    compileOnly "live.qsmc.quipt:common:${quipt_version}-MC${minecraft_version}"
+    compileOnly "live.qsmc.quipt:paper:${quipt_version}-MC${minecraft_version}"
+//    implementation "org.json:json:$json_version"
+//    implementation "net.dv8tion:JDA:$jda_version"
+    implementation("net.kyori:adventure-api:5.2.0")
+
+    compileOnly "org.json:json:$json_version"
+    compileOnly "net.dv8tion:JDA:$jda_version"
 }
 
 java {
@@ -40,6 +41,10 @@ java {
 tasks {
     build {
         dependsOn shadowJar
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     runServer {

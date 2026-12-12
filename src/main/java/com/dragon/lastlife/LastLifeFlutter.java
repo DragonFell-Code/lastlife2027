@@ -13,11 +13,10 @@ public class LastLifeFlutter implements Flutter {
     @Override
     public boolean run() {
         for(Player bukkitPlayer : Bukkit.getOnlinePlayers()){
-            PaperPlayer player = LastLife.instance().integration().players().of(bukkitPlayer);
             ParticipantManager participants = LastLife.instance().participants();
-            if(participants.participant(player)){
-                if(participants.lives(player) <= 0 && bukkitPlayer.getGameMode() == GameMode.SURVIVAL){
-                    bukkitPlayer.setGameMode(GameMode.SPECTATOR);
+            if(participants.participant(bukkitPlayer)){
+                if(participants.lives(bukkitPlayer) <= 0 && bukkitPlayer.getGameMode() == GameMode.SURVIVAL){
+                    Bukkit.getScheduler().runTaskLater(LastLife.instance(), () -> bukkitPlayer.setGameMode(GameMode.SPECTATOR),0);
                 }
             }
         }

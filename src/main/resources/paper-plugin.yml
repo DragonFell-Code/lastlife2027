@@ -3,14 +3,19 @@ prefix: LL
 version: '${version}'
 
 main: com.dragon.lastlife.LastLife
-api-version: '26.1.2'
+api-version: '26.3'
 
 authors: [ QuickScythe ]
 
-#loader: com.dragon.charity.Loader
+#loader: com.dragon.lastlife.Loader
+
 
 dependencies:
   server:
+    NBTAPI:
+      load: BEFORE
+      required: false
     quipt-paper:
       load: BEFORE
       required: true
+      join-classpath: true
