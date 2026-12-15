@@ -1,6 +1,7 @@
 package com.dragon.lastlife.participants;
 
 import com.dragon.lastlife.LastLife;
+import com.mojang.brigadier.Message;
 import live.qsmc.quipt.core.Quipt;
 import live.qsmc.quipt.core.QuiptIntegration;
 import live.qsmc.quipt.core.config.objects.ConfigObject;
@@ -8,6 +9,8 @@ import live.qsmc.quipt.core.data.JsonSerializable;
 import live.qsmc.quipt.core.utils.TaskScheduler;
 import live.qsmc.quipt.minecraft.api.PlayerManager;
 import live.qsmc.quipt.minecraft.utils.chat.MessageUtils;
+import live.qsmc.quipt.paper.QuiptPaper;
+import live.qsmc.quipt.paper.api.players.PaperPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -16,33 +19,14 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 import static net.kyori.adventure.text.Component.text;
 
-public class ParticipantManager extends PlayerManager<Player, Participant> {
+public class ParticipantManager  {
 
 
     private BoogeyManager boogeyManager = new BoogeyManager();
-
-
-    public ParticipantManager(QuiptIntegration integration) {
-        super(Participant::new, Participant::new, new ConfigObject.Factory<>() {
-            @Override
-            public String getClassName() {
-                return Participant.class.getName();
-            }
-
-            @Override
-            @Deprecated
-            public Participant createFromJson(QuiptIntegration integration, JSONObject json) {
-                return new Participant(json);
-            }
-        });
-    }
 
     //    PaperPlayers manager;
 //
@@ -51,11 +35,11 @@ public class ParticipantManager extends PlayerManager<Player, Participant> {
 //    }
 //
     public void lives(OfflinePlayer offlinePlayer, int lives) {
-        Participant player = of(offlinePlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(offlinePlayer.getUniqueId());
         player.metadata.put("lives", lives);
-        config().players.put(player);
+        QuiptPaper.instance().players().config().players.put(player);
 
-        save();
+        QuiptPaper.instance().players().save();
         if (participant(offlinePlayer) && offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null) {
             Player onlinePlayer = offlinePlayer.getPlayer();
             TextComponent name = text(onlinePlayer.getName());
@@ -73,7 +57,7 @@ public class ParticipantManager extends PlayerManager<Player, Participant> {
     }
 
     public int lives(OfflinePlayer bukkitPlayer) {
-        Participant player = of(bukkitPlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(bukkitPlayer.getUniqueId());
         JSONObject metadata = player.metadata;
         if (!metadata.has("lives")) {
             metadata.put("lives", 3);
@@ -82,8 +66,9 @@ public class ParticipantManager extends PlayerManager<Player, Participant> {
         return metadata.getInt("lives");
     }
 
+
     public Settings settings(OfflinePlayer bukkitPlayer) {
-        Participant player = of(bukkitPlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(bukkitPlayer.getUniqueId());
         JSONObject metadata = player.metadata;
         if (!metadata.has("settings")) {
             metadata.put("settings", new Settings().json());
@@ -94,9 +79,9 @@ public class ParticipantManager extends PlayerManager<Player, Participant> {
     }
 
     public void settings(OfflinePlayer bukkitPlayer, Settings settings) {
-        Participant player = of(bukkitPlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(bukkitPlayer.getUniqueId());
         player.metadata.put("settings", settings.json());
-        save();
+        QuiptPaper.instance().players().save();
     }
 
     public void initialize(OfflinePlayer bukkitPlayer) {
@@ -104,27 +89,27 @@ public class ParticipantManager extends PlayerManager<Player, Participant> {
         lives(bukkitPlayer, lives(bukkitPlayer));
         participant(bukkitPlayer);
         boogey(bukkitPlayer);
-        save();
+        QuiptPaper.instance().players().save();
     }
 
     public boolean participant(OfflinePlayer bukkitPlayer) {
-        Participant player = of(bukkitPlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(bukkitPlayer.getUniqueId());
         JSONObject metadata = player.metadata;
         if (!metadata.has("participant")) {
             metadata.put("participant", true);
-            save();
+            QuiptPaper.instance().players().save();
         }
         return metadata.getBoolean("participant");
     }
 
     public void participant(OfflinePlayer bukkitPlayer, boolean value) {
-        Participant player = of(bukkitPlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(bukkitPlayer.getUniqueId());
         player.metadata.put("participant", value);
-        save();
+        QuiptPaper.instance().players().save();
     }
 
     public boolean boogey(OfflinePlayer offlinePlayer) {
-        Participant player = of(offlinePlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(offlinePlayer.getUniqueId());
         JSONObject metadata = player.metadata;
         if (!metadata.has("boogey")) {
             metadata.put("boogey", false);
@@ -133,9 +118,9 @@ public class ParticipantManager extends PlayerManager<Player, Participant> {
     }
 
     public void boogey(OfflinePlayer offlinePlayer, boolean value) {
-        Participant player = of(offlinePlayer.getUniqueId());
+        PaperPlayer player = QuiptPaper.instance().players().of(offlinePlayer.getUniqueId());
         player.metadata.put("boogey", value);
-        save();
+        QuiptPaper.instance().players().save();
         if(offlinePlayer.isOnline() && offlinePlayer.getPlayer() != null){
             offlinePlayer.getPlayer().sendMessage(MessageUtils.get("lastlife.boogie.cure"));
         }
@@ -184,22 +169,17 @@ public class ParticipantManager extends PlayerManager<Player, Participant> {
                 }
                 attempt = attempt + 1;
             }
-            Component textList = text("");
-            Component nextName = text("");
-            boolean first = true;
-            for (OfflinePlayer player : preselected()) {
-
-                textList = textList.append(nextName);
-                if (first) {
-                    first = false;
-                } else {
-                    textList = textList.append(text(", ", NamedTextColor.GRAY));
-                }
-                nextName = text(player.getName(), NamedTextColor.AQUA);
-
+            String s = "";
+            for(OfflinePlayer player : preselected()) {
+                s = Objects.equals(s, "") ? player.getName() : s + ", " + player.getName();
             }
-            textList = textList.append(nextName);
-            Bukkit.broadcast(text(preselected().size(), NamedTextColor.AQUA).append(text(" boogies have been preselected: ", NamedTextColor.YELLOW)).append(textList).append(text(".", NamedTextColor.YELLOW)));
+
+
+            for(Player player : Bukkit.getOnlinePlayers()){
+                if(player.hasPermission("lastlife.admin")){
+                    player.sendMessage(MessageUtils.get("lastlife.boogie.preselect", preselected().size(), s));
+                }
+            }
         }
 
         public List<OfflinePlayer> preselected() {

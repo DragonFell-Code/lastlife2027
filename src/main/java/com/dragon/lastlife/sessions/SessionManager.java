@@ -5,6 +5,8 @@ import live.qsmc.quipt.core.QuiptIntegration;
 import live.qsmc.quipt.core.config.ConfigTemplate;
 import live.qsmc.quipt.core.config.factories.GenericFactory;
 import live.qsmc.quipt.core.config.objects.ConfigString;
+import live.qsmc.quipt.core.data.registries.Registries;
+import live.qsmc.quipt.core.data.registries.Registry;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,6 +16,9 @@ public class SessionManager {
     QuiptIntegration integration;
 
     int currentSession = 0;
+
+    Registry<Session> sessionCache = Registries.register("sessions", (k,v) -> null);
+
 
 
     public SessionManager(QuiptIntegration integration) throws IOException {
@@ -31,6 +36,10 @@ public class SessionManager {
         }
     }
 
+    public int current() {
+        return currentSession;
+    }
+
     public Session create() throws IOException {
         DefaultConfig config = integration.configs().config(DefaultConfig.class);
         String name = (1 + config.sessions.size()) + "";
@@ -41,6 +50,7 @@ public class SessionManager {
         this.currentSession = config.sessions.size()+1;
         config.sessions.put(new ConfigString(integration, name, name));
         config.save();
+        sessionCache.register(name, session);
         return session;
     }
 
@@ -49,14 +59,11 @@ public class SessionManager {
     }
 
     public Session get(int id) {
-        ConfigTemplate.Extension ext = ConfigTemplate.Extension.JSON;
         String name = id + "";
-        File file = null;
-        try {
-            file = integration.configs().file(name, ext);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        return new Session(file, name, ext, integration);
+        if(sessionCache.get(name).isPresent())
+            return sessionCache.get(name).get();
+        Session session = (Session) integration.configs().config(name);
+        sessionCache.register(name, session);
+        return session;
     }
 }

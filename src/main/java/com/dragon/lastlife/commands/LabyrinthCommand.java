@@ -2,6 +2,7 @@ package com.dragon.lastlife.commands;
 
 import com.dragon.lastlife.LabyrinthStorage;
 import com.dragon.lastlife.LastLife;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -39,7 +40,9 @@ public class LabyrinthCommand extends PaperCommandExecutor {
         return literal(name()).executes(this::showUsage)
                 .then(literal("generate")
                         .requires(source -> source.getSender().hasPermission("lastlife.labyrinth.generate"))
-                        .executes(this::generate))
+                        .executes(this::generate)
+                        .then(argument("budget", IntegerArgumentType.integer())
+                                .executes(this::generate)))
                 .then(literal("open")
                         .requires(source -> source.getSender().hasPermission("lastlife.labyrinth.open"))
                         .executes(this::open));
@@ -57,14 +60,15 @@ public class LabyrinthCommand extends PaperCommandExecutor {
                     LabyrinthStorage.result = null;
                     context.getSource().sendSuccess(text("Labyrinth generated successfully with " + result.getPieceCount() + " pieces (cost: " + result.getTotalCost() + ")"));
                 },
-                (result, error) -> {
+                (_, error) -> {
                     context.getSource().sendFailure(text("Generation failed: " + error.getMessage()));
                 });
         return 1;
     }
 
     private int generate(CommandContext<CommandSourceStack> context) {
-        CompletableFuture<AssemblyResult> future = AssemblerService.generate("lastlife:lastlife_dungeon", 15, new Random().nextLong(System.currentTimeMillis()));
+        int budget = IntegerArgumentType.getInteger(context, "budget");
+        CompletableFuture<AssemblyResult> future = AssemblerService.generate("lastlife:labyrinth", budget, new Random().nextLong(System.currentTimeMillis()));
         try {
             File file = AssemblerService.render(future.getNow(null));
             QuiptConfig config = Quipt.INSTANCE.configs().config(QuiptConfig.class);

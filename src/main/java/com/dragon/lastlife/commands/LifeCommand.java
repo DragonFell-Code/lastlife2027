@@ -44,7 +44,6 @@ public class  LifeCommand extends PaperCommandExecutor {
             context.getSource().sendSuccess(MessageUtils.get("lastlife.life.added", target.getName(), amount, lives + amount));
 
         }
-        LastLife.instance().participants().save();
         return 1;
     }
 
@@ -61,7 +60,6 @@ public class  LifeCommand extends PaperCommandExecutor {
             context.getSource().sendSuccess(MessageUtils.get("lastlife.life.set", target.getName(), amount));
 
         }
-        LastLife.instance().participants().save();
 
         return 1;
     }

@@ -31,7 +31,9 @@ public class Session extends Config {
         Death death = new Death(integration());
         death.id = e.getPlayer().getUniqueId() + "-" + System.currentTimeMillis();
         death.player = e.getPlayer().getName();
-        death.cause = e.getDeathMessage();
+        death.message = e.getDeathMessage();
+        death.type = e.getDamageSource().getDamageType().getKey().asString();
+        death.entity = e.getDamageSource().getCausingEntity() != null ? e.getDamageSource().getCausingEntity().getName() : "Unknown/None";
         death.time = System.currentTimeMillis();
         deaths.put(death);
         save();
@@ -39,11 +41,13 @@ public class Session extends Config {
 
 
 
-    public class Death extends ConfigObject {
+    public static class Death extends ConfigObject {
 
         public String player;
-        public String cause;
+        public String message;
         public long time;
+        public String type;
+        public String entity;
 
         public Death(QuiptIntegration integration) {
             super(integration);

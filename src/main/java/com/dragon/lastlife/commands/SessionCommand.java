@@ -1,6 +1,7 @@
 package com.dragon.lastlife.commands;
 
 import com.dragon.lastlife.LastLife;
+import com.dragon.lastlife.config.DefaultConfig;
 import com.dragon.lastlife.participants.ParticipantManager;
 import com.dragon.lastlife.sessions.Session;
 import com.dragon.lastlife.sessions.SessionManager;
@@ -8,6 +9,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import live.qsmc.quipt.minecraft.utils.chat.MessageUtils;
 import live.qsmc.quipt.paper.commands.PaperCommandExecutor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -26,7 +28,7 @@ public class SessionCommand extends PaperCommandExecutor {
      */
 
 
-    public SessionCommand(LastLife plugin) throws IOException {
+    public SessionCommand(LastLife plugin) {
         super(plugin, "session");
 
     }
@@ -38,6 +40,8 @@ public class SessionCommand extends PaperCommandExecutor {
                         .executes(this::start))
                 .then(literal("pause")
                         .executes(this::pause))
+                .then(literal("resume")
+                        .executes(this::resume))
                 .then(literal("end")
                         .executes(this::end)
                         .then(argument("final", BoolArgumentType.bool())
@@ -45,9 +49,10 @@ public class SessionCommand extends PaperCommandExecutor {
     }
 
     private int pause(CommandContext<CommandSourceStack> context) {
-        ParticipantManager participants = LastLife.instance().participants();
-        participants.boogies().roll(2);
-
+        DefaultConfig config = integration().configs().config(DefaultConfig.class);
+        config.status = LastLife.Status.PAUSED;
+        config.save();
+        Bukkit.broadcast(MessageUtils.get("lastlife.session.paused"));
         return 1;
     }
 
@@ -55,15 +60,28 @@ public class SessionCommand extends PaperCommandExecutor {
         try {
             Session session = LastLife.instance().sessions().create();
             session.save();
+            DefaultConfig config = integration().configs().config(DefaultConfig.class);
+            config.status = LastLife.Status.DURING;
+            config.save();
+            Bukkit.broadcast(MessageUtils.get("lastlife.session.start", session.name()));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         return 1;
     }
+    private int resume(CommandContext<CommandSourceStack> context) {
+        DefaultConfig config = integration().configs().config(DefaultConfig.class);
+        config.status = LastLife.Status.DURING;
+        config.save();
+        Bukkit.broadcast(MessageUtils.get("lastlife.session.resumed"));
+        return 1;
+    }
 
     private int end(CommandContext<CommandSourceStack> context) {
-        ParticipantManager participants = LastLife.instance().participants();
-        participants.boogies().approve();
+        DefaultConfig config = integration().configs().config(DefaultConfig.class);
+        config.status = LastLife.Status.BEFORE;
+        config.save();
+        Bukkit.broadcast(MessageUtils.get("lastlife.session.ended"));
         return 1;
     }
 
